@@ -2,7 +2,7 @@
 id: training/context/database-schema-overview
 scope: project
 created: 2027-01-01T12:42:55.029Z
-updated: 2027-01-01T15:20:54.690Z
+updated: 2027-01-01T15:28:45.526Z
 tags: ["training","context"]
 citations: [{"file":"apps/api/prisma/schema.prisma","line":1,"note":"Verified all 12 Prisma models"}]
 ---
@@ -10,7 +10,7 @@ citations: [{"file":"apps/api/prisma/schema.prisma","line":1,"note":"Verified al
 <!-- training
 kind: context
 source: apps/api/prisma/schema.prisma
-applied: 5
+applied: 6
 -->
 # Database Schema Overview
 

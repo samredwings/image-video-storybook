@@ -2,13 +2,13 @@
 id: training/pattern/api-route-pattern
 scope: project
 created: 2026-07-07T22:48:37.538Z
-updated: 2027-01-01T15:20:54.686Z
+updated: 2027-01-01T15:28:45.526Z
 tags: ["training","pattern"]
 ---
 
 <!-- training
 kind: pattern
-applied: 58
+applied: 59
 -->
 # API Route Pattern
 Each API route file follows this pattern:

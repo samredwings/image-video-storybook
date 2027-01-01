@@ -2,7 +2,7 @@
 id: training/context/android-packaging-todo
 scope: project
 created: 2027-01-01T12:42:58.908Z
-updated: 2027-01-01T15:20:54.690Z
+updated: 2027-01-01T15:28:45.524Z
 tags: ["training","context"]
 citations: [{"file":"TODO.md","line":1,"note":"Capacitor Android packaging checklist"}]
 ---
@@ -10,7 +10,7 @@ citations: [{"file":"TODO.md","line":1,"note":"Capacitor Android packaging check
 <!-- training
 kind: context
 source: TODO.md
-applied: 5
+applied: 6
 -->
 # Android Packaging Plan (from TODO.md)
 

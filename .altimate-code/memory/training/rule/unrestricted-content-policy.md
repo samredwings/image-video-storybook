@@ -2,13 +2,13 @@
 id: training/rule/unrestricted-content-policy
 scope: project
 created: 2026-07-07T22:48:40.272Z
-updated: 2027-01-01T15:20:54.685Z
+updated: 2027-01-01T15:28:45.522Z
 tags: ["training","rule"]
 ---
 
 <!-- training
 kind: rule
-applied: 58
+applied: 59
 -->
 # Unrestricted Content Policy
 This platform operates in UNRESTRICTED mode. Every route handler should:
