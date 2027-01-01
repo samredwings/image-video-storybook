@@ -1,17 +1,16 @@
 import { Router, Request, Response } from "express";
 import bcrypt from "bcryptjs";
-import jwt, { type SignOptions } from "jsonwebtoken";
 import { z } from "zod";
 import rateLimit from "express-rate-limit";
 import { prisma } from "../lib/prisma";
 import { config } from "../config";
-import { AuthRequest, signToken } from "../middleware/auth";
+import { signToken } from "../middleware/auth";
 import { logger } from "../lib/logger";
 
 const router = Router();
 
 const PASSWORD_RE =
-  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{12,}$/;
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{12,}$/;
 
 const registerSchema = z.object({
   email: z.string().email().max(254).toLowerCase().trim(),

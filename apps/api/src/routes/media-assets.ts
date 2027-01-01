@@ -7,7 +7,6 @@ import { AuthRequest } from "../middleware/auth";
 import { prisma } from "../lib/prisma";
 import { isSafeUrl, fetchSafe } from "../lib/security";
 import { logger } from "../lib/logger";
-import { config } from "../config";
 
 const router = Router();
 
