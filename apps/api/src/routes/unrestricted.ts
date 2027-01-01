@@ -4,6 +4,7 @@ import { z } from "zod";
 import {
   generateText,
   generateImage,
+  generateVideo,
   getBanglaChotiSystemPrompt,
 } from "../utils/ai-provider";
 
@@ -22,12 +23,21 @@ const generationSchema = z.object({
   chotiMode: z.boolean().optional(),
 });
 
+function isProviderUnavailableError(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    /no (image|video|text) provider available|did not return a (video|image)/i.test(
+      error.message,
+    )
+  );
+}
+
 // POST /api/unrestricted/generate — Fully unrestricted content generation
 router.post("/generate", async (req: AuthRequest, res: Response) => {
   try {
     const data = generationSchema.parse(req.body);
 
-    const result: any = {
+    const result: Record<string, unknown> = {
       prompt: data.prompt,
       contentType: data.contentType,
       facialAccuracy: data.facialAccuracy,
@@ -39,18 +49,30 @@ router.post("/generate", async (req: AuthRequest, res: Response) => {
       case "text":
         result.content = await generateUnrestrictedText(data);
         break;
-      case "image":
-        result.imageUrl = await generateUnrestrictedImage(data);
+      case "image": {
+        const img = await generateUnrestrictedImage(data);
+        result.imageUrl = img.imageUrl;
+        result.provider = img.provider;
         break;
-      case "video":
-        result.videoUrl = await generateUnrestrictedVideo(data);
+      }
+      case "video": {
+        const vid = await generateUnrestrictedVideo(data);
+        result.videoUrl = vid.videoUrl;
+        result.provider = vid.provider;
         break;
+      }
     }
 
     res.json({ success: true, ...result });
   } catch (error) {
     if (error instanceof z.ZodError) {
       return res.status(400).json({ error: error.errors });
+    }
+    if (isProviderUnavailableError(error)) {
+      return res.status(503).json({
+        success: false,
+        error: (error as Error).message,
+      });
     }
     console.error("Unrestricted generation error:", error);
     res.status(500).json({ error: "Generation failed" });
@@ -63,14 +85,23 @@ router.post(
   async (req: AuthRequest, res: Response) => {
     try {
       const data = generationSchema.parse(req.body);
+      const img = await generateUnrestrictedImage(data);
 
       res.json({
         success: true,
-        message: "Image with facial accuracy generated",
-        facialAccuracy: "maximum",
+        message: "Image generated",
+        facialAccuracy: data.facialAccuracy,
+        faceImageUrlProvided: Boolean(data.faceImageUrl),
+        facePreservationApplied: false,
+        ...(data.faceImageUrl
+          ? {
+              note: "Generated using the configured image provider; dedicated face-embedding preservation backend is not configured.",
+            }
+          : {}),
         prompt: data.prompt,
-        imageUrl: data.faceImageUrl || "[generated-image-url]",
-        model: data.model || "stable-diffusion-face-preservation",
+        imageUrl: img.imageUrl,
+        provider: img.provider,
+        model: data.model || "stable-diffusion-xl-base-1.0",
         unrestrictedMode: true,
         timestamp: new Date().toISOString(),
       });
@@ -78,6 +109,13 @@ router.post(
       if (error instanceof z.ZodError) {
         return res.status(400).json({ error: error.errors });
       }
+      if (isProviderUnavailableError(error)) {
+        return res.status(503).json({
+          success: false,
+          error: (error as Error).message,
+        });
+      }
+      console.error("Image-with-face generation error:", error);
       res.status(500).json({ error: "Image generation failed" });
     }
   },
@@ -89,13 +127,23 @@ router.post(
   async (req: AuthRequest, res: Response) => {
     try {
       const data = generationSchema.parse(req.body);
+      const vid = await generateUnrestrictedVideo(data);
 
       res.json({
         success: true,
-        message: "Video with facial accuracy queued for generation",
-        facialAccuracy: "maximum",
+        message: "Video generated",
+        facialAccuracy: data.facialAccuracy,
+        faceImageUrlProvided: Boolean(data.faceImageUrl),
+        facePreservationApplied: false,
+        ...(data.faceImageUrl
+          ? {
+              note: "Generated using the configured video provider; dedicated face-embedding preservation backend is not configured.",
+            }
+          : {}),
         prompt: data.prompt,
-        estimatedTime: "2-5 minutes",
+        videoUrl: vid.videoUrl,
+        provider: vid.provider,
+        model: data.model || vid.provider,
         unrestrictedMode: true,
         timestamp: new Date().toISOString(),
       });
@@ -103,6 +151,13 @@ router.post(
       if (error instanceof z.ZodError) {
         return res.status(400).json({ error: error.errors });
       }
+      if (isProviderUnavailableError(error)) {
+        return res.status(503).json({
+          success: false,
+          error: (error as Error).message,
+        });
+      }
+      console.error("Video-with-face generation error:", error);
       res.status(500).json({ error: "Video generation failed" });
     }
   },
@@ -130,24 +185,36 @@ async function generateUnrestrictedText(data: any): Promise<string> {
   return result.content;
 }
 
-async function generateUnrestrictedImage(data: any): Promise<string> {
-  try {
-    const result = await generateImage({
-      prompt: data.prompt,
-      negativePrompt: data.negativePrompt,
-      numSteps: data.numSteps,
-      guidanceScale: data.guidanceScale,
-    });
-    return result.imageBase64;
-  } catch (error) {
-    console.error("Image generation error:", error);
-    return "[generated-image-url]";
+async function generateUnrestrictedImage(
+  data: z.infer<typeof generationSchema>,
+): Promise<{ imageUrl: string; provider: string }> {
+  const result = await generateImage({
+    prompt: data.prompt,
+    negativePrompt: data.negativePrompt,
+    numSteps: data.numSteps,
+    guidanceScale: data.guidanceScale,
+  });
+  if (!result.imageBase64) {
+    throw new Error("No image provider available: provider did not return an image");
   }
+  return { imageUrl: result.imageBase64, provider: result.provider };
 }
 
-async function generateUnrestrictedVideo(data: any): Promise<string> {
-  // Placeholder for video generation pipeline
-  return "[generated-video-url]";
+async function generateUnrestrictedVideo(
+  data: z.infer<typeof generationSchema>,
+): Promise<{ videoUrl: string; provider: string }> {
+  const provider = data.model ? data.model.toUpperCase() : "COGVIDEOX";
+  const result = await generateVideo({
+    imageUrl: data.faceImageUrl || "",
+    prompt: data.prompt,
+    provider,
+  });
+  if (!result.videoUrl) {
+    throw new Error(
+      `No video provider available: ${provider} did not return a video (set COLAB_ENDPOINT or HUGGINGFACE_API_KEY)`,
+    );
+  }
+  return { videoUrl: result.videoUrl, provider: result.provider };
 }
 
 export default router;

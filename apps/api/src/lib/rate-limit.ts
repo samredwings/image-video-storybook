@@ -1,3 +1,4 @@
+import type { RequestHandler } from "express";
 import rateLimit, { type RateLimitRequestHandler } from "express-rate-limit";
 import RedisStore, { type RedisReply } from "rate-limit-redis";
 import { createClient, type RedisClientType } from "redis";
@@ -35,55 +36,61 @@ function makeLimiter(opts: {
   max: number;
   message?: string;
   keyPrefix?: string;
-  store?: RedisStore | null;
-}): RateLimitRequestHandler {
-  return rateLimit({
-    windowMs: opts.windowMs,
-    max: opts.max,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: opts.message ?? "Too many requests" },
-    store: opts.store ?? undefined,
-    keyGenerator: (req) => `${opts.keyPrefix ?? "g"}:${req.ip ?? "anon"}`,
-  });
+}): RequestHandler {
+  let limiterPromise: Promise<RateLimitRequestHandler> | null = null;
+
+  const getLimiter = () => {
+    if (!limiterPromise) {
+      limiterPromise = getStore().then((store) =>
+        rateLimit({
+          windowMs: opts.windowMs,
+          max: opts.max,
+          standardHeaders: true,
+          legacyHeaders: false,
+          message: { error: opts.message ?? "Too many requests" },
+          store: store ?? undefined,
+          keyGenerator: (req) => `${opts.keyPrefix ?? "g"}:${req.ip ?? "anon"}`,
+        }),
+      );
+    }
+    return limiterPromise;
+  };
+
+  return (req, res, next) => {
+    getLimiter()
+      .then((limiter) => limiter(req, res, next))
+      .catch(next);
+  };
 }
 
-// Pre-built limiters that use the Redis store if available
-const store = await getStore();
-
-export const globalLimiter: RateLimitRequestHandler = makeLimiter({
+export const globalLimiter: RequestHandler = makeLimiter({
   windowMs: config.rateLimit.windowMs,
   max: config.rateLimit.max,
   keyPrefix: "g",
-  store,
 });
 
-export const authLimiter: RateLimitRequestHandler = makeLimiter({
+export const authLimiter: RequestHandler = makeLimiter({
   windowMs: 15 * 60_000,
   max: 10,
   keyPrefix: "auth",
-  store,
 });
 
-export const loginLimiter: RateLimitRequestHandler = makeLimiter({
+export const loginLimiter: RequestHandler = makeLimiter({
   windowMs: 15 * 60_000,
   max: 5,
   message: "Too many login attempts. Try again later.",
   keyPrefix: "login",
-  store,
 });
 
-export const aiLimiter: RateLimitRequestHandler = makeLimiter({
+export const aiLimiter: RequestHandler = makeLimiter({
   windowMs: 60_000,
   max: 20,
   keyPrefix: "ai",
-  store,
 });
 
-export const uploadLimiter: RateLimitRequestHandler = makeLimiter({
+export const uploadLimiter: RequestHandler = makeLimiter({
   windowMs: 60_000,
   max: 10,
   keyPrefix: "up",
-  store,
 });
 

@@ -18,6 +18,9 @@ model User {
   firstName String?
   lastName  String?
   avatar    String?
+  dateOfBirth       DateTime?
+  termsAcceptedAt   DateTime?
+  privacyAcceptedAt DateTime?
   
   role      UserRole @default(USER)
   status    UserStatus @default(ACTIVE)
@@ -294,6 +297,9 @@ model MediaAsset {
   label     String?  // User-friendly label (e.g., "Character A shot")
   description String? // Auto-generated or user-provided description
   metadata  String?  // JSON string with additional metadata (dimensions, etc.)
+  mimeType  String?  // MIME type (e.g., "image/jpeg")
+  sizeBytes Int?     // File size in bytes
+  storageKind String? // Storage backend ("LOCAL", "REMOTE", etc.)
 
   storyId   String?  // Optional link to a story this asset is used in
   story     Story?   @relation(fields: [storyId], references: [id], onDelete: SetNull)

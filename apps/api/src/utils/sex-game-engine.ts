@@ -86,25 +86,25 @@ const SESSION_PREFIX = "sexgame:";
 const SESSION_TTL_SECONDS = 2 * 60 * 60;
 
 let redis: RedisClientType | null = null;
-let connecting: Promise<RedisClientType> | null = null;
+let connecting: Promise<RedisClientType | null> | null = null;
 
 async function getRedis(): Promise<RedisClientType | null> {
   if (redis) return redis;
   if (connecting) return connecting;
-  try {
-    const url = process.env.REDIS_URL ?? "redis://localhost:6379";
-    connecting = (async () => {
+  const url = process.env.REDIS_URL ?? "redis://localhost:6379";
+  connecting = (async () => {
+    try {
       const client = createClient({ url });
       client.on("error", (err) => console.error("[sexgame] redis error", err));
       await client.connect();
       redis = client as RedisClientType;
       return redis;
-    })();
-    return await connecting;
-  } catch (err) {
-    console.warn("[sexgame] redis unavailable, falling back to memory", err);
-    return null;
-  }
+    } catch (err) {
+      console.warn("[sexgame] redis unavailable, falling back to memory", err);
+      return null;
+    }
+  })();
+  return connecting;
 }
 
 // In-memory fallback when Redis is unavailable
@@ -420,7 +420,7 @@ Write the next scene (2-4 paragraphs) describing what happens in ultra-realistic
 
 // ─── Core Game Functions ────────────────────────────────────────────────────
 
-export function createSession(
+export async function createSession(
   userId: string,
   options: {
     characterName?: string;

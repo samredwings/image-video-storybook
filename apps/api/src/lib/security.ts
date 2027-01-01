@@ -1,17 +1,8 @@
 import { URL } from "node:url";
+import type { LookupAddress } from "node:dns";
 import dns from "node:dns/promises";
 import net from "node:net";
 import { logger } from "./logger";
-
-const PRIVATE_IP_RANGES = [
-  net.parse("10.0.0.0", "8") as { network: string },
-  net.parse("172.16.0.0", "12") as { network: string },
-  net.parse("192.168.0.0", "16") as { network: string },
-  net.parse("127.0.0.0", "8") as { network: string },
-  net.parse("169.254.0.0", "16") as { network: string },
-  net.parse("::1", "128") as { network: string },
-  net.parse("fc00::", "7") as { network: string },
-];
 
 function isPrivateIPv4(ip: string): boolean {
   const parts = ip.split(".").map(Number);
@@ -47,7 +38,7 @@ export async function isSafeUrl(input: string): Promise<boolean> {
   if (url.username || url.password) return false;
   if (url.hostname === "localhost" || url.hostname === "0.0.0.0") return false;
 
-  let ips: string[];
+  let ips: LookupAddress[];
   try {
     ips = await dns.lookup(url.hostname, { all: true });
   } catch {
