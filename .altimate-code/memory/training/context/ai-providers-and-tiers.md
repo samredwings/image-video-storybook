@@ -2,7 +2,7 @@
 id: training/context/ai-providers-and-tiers
 scope: project
 created: 2027-01-01T12:42:56.348Z
-updated: 2027-01-01T14:52:26.179Z
+updated: 2027-01-01T15:20:54.690Z
 tags: ["training","context"]
 citations: [{"file":"FEATURES.md","line":7,"note":"Pricing tiers and AI providers"}]
 ---
@@ -10,7 +10,7 @@ citations: [{"file":"FEATURES.md","line":7,"note":"Pricing tiers and AI provider
 <!-- training
 kind: context
 source: FEATURES.md
-applied: 4
+applied: 5
 -->
 # AI Providers & Pricing Tiers (from FEATURES.md)
 

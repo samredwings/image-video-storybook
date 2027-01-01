@@ -2,13 +2,13 @@
 id: training/standard/prisma-migration-workflow
 scope: project
 created: 2026-07-07T22:48:41.429Z
-updated: 2027-01-01T14:52:26.178Z
+updated: 2027-01-01T15:20:54.689Z
 tags: ["training","standard"]
 ---
 
 <!-- training
 kind: standard
-applied: 57
+applied: 58
 -->
 # Prisma Migration Workflow
 - Always use `npx prisma migrate dev --name <description>` for schema changes

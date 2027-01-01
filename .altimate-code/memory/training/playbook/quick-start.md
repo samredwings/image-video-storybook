@@ -2,14 +2,14 @@
 id: training/playbook/quick-start
 scope: project
 created: 2027-01-01T12:42:51.809Z
-updated: 2027-01-01T14:52:26.180Z
+updated: 2027-01-01T15:20:54.690Z
 tags: ["training","playbook"]
 ---
 
 <!-- training
 kind: playbook
 source: colab/README.md
-applied: 4
+applied: 5
 -->
 Context: Google Colab — Free GPU Backend for Storybook Studio
 

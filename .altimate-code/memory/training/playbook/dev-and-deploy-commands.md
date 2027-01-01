@@ -2,7 +2,7 @@
 id: training/playbook/dev-and-deploy-commands
 scope: project
 created: 2027-01-01T12:42:57.931Z
-updated: 2027-01-01T14:52:26.186Z
+updated: 2027-01-01T15:20:54.690Z
 tags: ["training","playbook"]
 citations: [{"file":"README.md","line":27,"note":"Setup, dev, and build commands"}]
 ---
@@ -10,7 +10,7 @@ citations: [{"file":"README.md","line":27,"note":"Setup, dev, and build commands
 <!-- training
 kind: playbook
 source: README.md
-applied: 4
+applied: 5
 -->
 # Dev, Test & Deployment Commands (from README.md)
 

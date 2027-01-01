@@ -2,7 +2,7 @@
 id: training/context/api-endpoints-catalog
 scope: project
 created: 2027-01-01T12:42:53.999Z
-updated: 2027-01-01T14:52:26.179Z
+updated: 2027-01-01T15:20:54.689Z
 tags: ["training","context"]
 citations: [{"file":"FEATURES.md","line":78,"note":"Base API endpoint catalog"},{"file":"apps/api/src/index.ts","line":88,"note":"Verified mounted route prefixes (19 modules)"}]
 ---
@@ -10,7 +10,7 @@ citations: [{"file":"FEATURES.md","line":78,"note":"Base API endpoint catalog"},
 <!-- training
 kind: context
 source: FEATURES.md + apps/api/src/index.ts
-applied: 4
+applied: 5
 -->
 # API Endpoints Catalog
 
